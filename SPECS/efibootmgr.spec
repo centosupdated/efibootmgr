@@ -1,21 +1,21 @@
 Summary: EFI Boot Manager
 Name: efibootmgr
 Version: 0.5.4
-Release: 15%{?dist}
+Release: 18%{?dist}
 Group: System Environment/Base
 License: GPLv2+
 URL: http://linux.dell.com/%{name}/
 BuildRequires: pciutils-devel, zlib-devel, git
 BuildRoot: %(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXXXX)
 # EFI/UEFI don't exist on PPC
-ExclusiveArch: %{ix86} x86_64 ia64
+ExclusiveArch: %{ix86} x86_64 ia64 aarch64
 
 # for RHEL / Fedora when efibootmgr was part of the elilo package
 Conflicts: elilo <= 3.6-5
 Obsoletes: elilo <= 3.6-5
 
 Source0: http://linux.dell.com/%{name}/permalink/%{name}-%{version}.tar.gz
-Patch0: efibootmgr-0.5.4-default-to-grub.patch
+Patch0: efibootmgr-0.5.4-default-to-shim.patch
 Patch1: efibootmgr-0.5.4-support-4k-sectors.patch
 Patch2: efibootmgr-0.5.4-Work-around-broken-Apple-firmware.patch
 Patch3: efibootmgr-0.5.4-Remove-device-path-padding-on-non-Itanium.patch
@@ -57,8 +57,18 @@ rm -rf %{buildroot}
 %{_sbindir}/%{name}
 %{_mandir}/man8/%{name}.8.gz
 %doc README INSTALL COPYING
-    
+
 %changelog
+* Tue Feb 18 2014 David Cantrell <dcantrell@redhat.com> - 0.5.4-18
+- Enable efibootmgr on aarch64 platforms
+  Resolves: rhbz#1055728
+
+* Mon Jan 20 2014 Peter Jones <pjones@redhat.com> - 0.5.4-17
+- Make \EFI\redhat\shim.efi the default bootloader
+  Resolves: rhbz#1036022
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 0.5.4-16
+- Mass rebuild 2013-12-27
 
 * Thu Apr 25 2013 Matthew Garrett <mjg59@srcf.ucam.org> - 0.5.4-15
 - efibootmgr-0.5.4-Work-around-broken-Apple-firmware.patch
