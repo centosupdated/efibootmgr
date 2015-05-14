@@ -9,7 +9,7 @@ BuildRequires: pciutils-devel, zlib-devel, git
 BuildRequires: efivar-libs, efivar-devel
 BuildRoot: %(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXXXX)
 # EFI/UEFI don't exist on PPC
-ExclusiveArch: x86_64 aarch64
+ExclusiveArch: i686 x86_64 aarch64
 
 # for RHEL / Fedora when efibootmgr was part of the elilo package
 Conflicts: elilo <= 3.6-6
