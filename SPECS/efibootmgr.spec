@@ -1,7 +1,7 @@
 Summary: EFI Boot Manager
 Name: efibootmgr
 Version: 0.8.0
-Release: 5%{?dist}
+Release: 7%{?dist}
 Group: System Environment/Base
 License: GPLv2+
 URL: http://github.com/vathpela/%{name}/
@@ -38,6 +38,12 @@ Patch0018: 0018-Don-t-leak-our-partition-table-structures.patch
 Patch0019: 0001-Don-t-error-on-unset-BootOrder-when-we-re-trying-to-.patch
 Patch0020: 0001-Fix-buffer-overflow-when-remove_from_boot_order-remo.patch
 Patch0021: 0001-Make-sure-BootOrder-gets-shortened-while-deleting.patch
+Patch0022: 0001-Make-o-s-behavior-actually-match-the-documented-beha.patch
+Patch0023: 0002-Make-all-the-other-places-we-re-parsing-XXXX-also-do.patch
+Patch0024: 0001-Set-guid-when-reading-boot-entries-in-read_vars.patch
+Patch0025: 0001-Don-t-check-for-bootnext-existing-until-we-ve-read-t.patch
+Patch0026: 0001-Actually-set-the-values-we-re-using-to-the-results-o.patch
+
 
 %description
 %{name} displays and allows the user to edit the Intel Extensible
@@ -77,6 +83,16 @@ rm -rf %{buildroot}
 %doc README INSTALL COPYING
 
 %changelog
+* Thu Jul 09 2015 Peter Jones <pjones@redhat.com> - 0.8.0-7
+- Fix a couple of problems parsing command line options QA is seeing.
+  Resolves: rhbz#1241411
+
+* Tue Jun 30 2015 Peter Jones <pjones@redhat.com> - 0.8.0-6
+- Handle -b and -o parsing in a way that matches the documentation.
+  Resolves: rhbz#1174964
+- Use the right GUID when setting boot entries active/inactive
+  Resolves: rhbz#1221771
+
 * Mon Feb 02 2015 Peter Jones <pjones@redhat.com> - 0.8.0-5
 - Fix patch merge error from -4
   Resolves: rhbz#1188313
