@@ -9,7 +9,7 @@ BuildRequires: pciutils-devel, zlib-devel, git
 BuildRequires: efivar-libs, efivar-devel
 BuildRoot: %(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXXXX)
 # EFI/UEFI don't exist on PPC
-ExclusiveArch: x86_64 aarch64
+ExclusiveArch: x86_64 aarch64 i686
 
 # for RHEL / Fedora when efibootmgr was part of the elilo package
 Conflicts: elilo <= 3.6-6
@@ -87,6 +87,9 @@ rm -rf %{buildroot}
 %doc README INSTALL COPYING
 
 %changelog
+* Thu Dec 22 2016 Johnny Hughes <johnny@centos.org> - 0.8.0-10
+- mod spec to build on i686
+
 * Tue Jul 19 2016 Peter Jones <pjones@redhat.com> - 0.8.0-10
 - Another man page update for Memory Address Range Mirroring
   Related: rhbz#1271412
