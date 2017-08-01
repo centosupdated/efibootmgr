@@ -1,12 +1,15 @@
+%define efivar_version 31-1
+
 Summary: EFI Boot Manager
 Name: efibootmgr
-Version: 0.8.0
-Release: 10%{?dist}
+Version: 15
+Release: 2%{?dist}
 Group: System Environment/Base
 License: GPLv2+
-URL: http://github.com/vathpela/%{name}/
-BuildRequires: pciutils-devel, zlib-devel, git
-BuildRequires: efivar-libs, efivar-devel
+URL: http://github.com/rhinstaller/%{name}/
+BuildRequires: git, popt-devel
+BuildRequires: efivar-libs >= %{efivar_version}
+BuildRequires: efivar-devel >= %{efivar_version}
 BuildRoot: %(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXXXX)
 # EFI/UEFI don't exist on PPC
 ExclusiveArch: x86_64 aarch64
@@ -15,39 +18,12 @@ ExclusiveArch: x86_64 aarch64
 Conflicts: elilo <= 3.6-6
 Obsoletes: elilo <= 3.6-6
 
-Source0: https://github.com/vathpela/%{name}/releases/download/%{name}-%{version}/%{name}-%{version}.tar.bz2
-Patch0001: 0001-Make-EFI-redhat-shim.efi-the-default-bootloader.patch
-Patch0002: 0002-Fix-a-bad-allocation-size.patch
-Patch0003: 0003-Make-the-return-path-something-coverity-can-actually.patch
-Patch0004: 0004-Don-t-leak-our-socket-s-fd-when-determining-network-.patch
-Patch0005: 0005-Fix-another-leaked-fd.patch
-Patch0006: 0006-Fix-some-minor-memory-leaks.patch
-Patch0007: 0007-Make-sure-data-created-for-load-options-is-freed.patch
-Patch0008: 0008-Fix-an-error-path-not-checking-the-return-right-in-m.patch
-Patch0009: 0009-Try-to-avoid-covscan-freaking-out-about-sscanf-with-.patch
-Patch0010: 0010-Get-rid-of-an-invalid-comparison.patch
-Patch0011: 0011-Covscan-can-t-tell-that-we-re-not-filling-a-buffer.patch
-Patch0012: 0012-Don-t-free-something-that-shouldn-t-ever-be-non-NULL.patch
-Patch0013: 0013-Don-t-reuse-a-pointer-to-static-data-and-free-condit.patch
-Patch0014: 0014-Handle-the-case-where-there-are-no-EFI-variables.patch
-Patch0015: 0015-Make-a-free-non-conditional-since-the-condition-can-.patch
-Patch0016: 0016-Check-malloc-return.patch
-Patch0017: 0017-Check-open-s-return-correctly.patch
-Patch0018: 0018-Check-lseek-for-errors.patch
-Patch0019: 0019-Don-t-leak-our-partition-table-structures.patch
-Patch0020: 0020-Don-t-error-on-unset-BootOrder-when-we-re-trying-to-.patch
-Patch0021: 0021-Fix-buffer-overflow-when-remove_from_boot_order-remo.patch
-Patch0022: 0022-Make-sure-BootOrder-gets-shortened-while-deleting.patch
-Patch0023: 0023-Make-o-s-behavior-actually-match-the-documented-beha.patch
-Patch0024: 0024-Make-all-the-other-places-we-re-parsing-XXXX-also-do.patch
-Patch0025: 0025-Set-guid-when-reading-boot-entries-in-read_vars.patch
-Patch0026: 0026-Don-t-check-for-bootnext-existing-until-we-ve-read-t.patch
-Patch0027: 0027-Actually-set-the-values-we-re-using-to-the-results-o.patch
-Patch0028: 0028-Add-m-and-M-options-to-support-address-range-mirror.patch
-Patch0029: 0029-Fix-insusufficient-validation-check-of-M-option.patch
-Patch0030: 0030-Add-lacking-description-of-man-for-m-and-M-option.patch
-Patch0031: 0031-Manually-define-NVME_IOCTL_ID.patch
-Patch0032: 0032-efibootmgr.8-Fix-typos-grammar-for-mirroring-options.patch
+Source0: https://github.com/rhinstaller/%{name}/releases/download/%{name}-%{version}/%{name}-%{version}.tar.bz2
+Patch0001: 0001-RHEL-7.x-popt-doesn-t-have-popt.pc-work-around-its-a.patch
+Patch0002: 0002-Don-t-build-efibootdump-on-RHEL-7.4.patch
+Patch0003: 0003-make_linux_load_option-check-data_size-correctly.patch
+
+%global efidir %(eval echo $(grep ^ID= /etc/os-release | sed -e 's/^ID=//' -e 's/rhel/redhat/'))
 
 %description
 %{name} displays and allows the user to edit the Intel Extensible
@@ -67,26 +43,35 @@ git config --unset user.email
 git config --unset user.name
 
 %build
-make %{?_smp_mflags} EXTRA_CFLAGS='%{optflags}'
+make %{?_smp_mflags} EXTRA_CFLAGS='%{optflags}' EFIDIR=%{efidir}
 
 %install
 rm -rf %{buildroot}
-mkdir -p %{buildroot}%{_sbindir} %{buildroot}%{_mandir}/man8
-install -p --mode 755 src/%{name}/%{name} %{buildroot}%{_sbindir}
-gzip -9 -c src/man/man8/%{name}.8 > src/man/man8/%{name}.8.gz
-touch -r src/man/man8/%{name}.8 src/man/man8/%{name}.8.gz
-install -p --mode 644 src/man/man8/%{name}.8.gz %{buildroot}%{_mandir}/man8
+%make_install EFIDIR=%{efidir} libdir=%{_libdir} \
+	bindir=%{_bindir} mandir=%{_mandir} localedir=%{_datadir}/locale/ \
+	includedir=%{_includedir} libexecdir=%{_libexecdir} \
+	datadir=%{_datadir}
 
 %clean
 rm -rf %{buildroot}
 
 %files
 %defattr(-,root,root,-)
-%{_sbindir}/%{name}
-%{_mandir}/man8/%{name}.8.gz
-%doc README INSTALL COPYING
+%{!?_licensedir:%global license %%doc}
+%license COPYING
+%{_sbindir}/*
+%{_mandir}/*/*.?.gz
+%doc README
 
 %changelog
+* Tue May 09 2017 Peter Jones <pjones@redhat.com> - 15-2
+- Fix some coverity issues
+  Related: rhbz#1380825
+
+* Mon Mar 13 2017 Peter Jones <pjones@redhat.com> - 15-1
+- Update to efivar 15 for fwupdate
+  Related: rhbz#1380825
+
 * Tue Jul 19 2016 Peter Jones <pjones@redhat.com> - 0.8.0-10
 - Another man page update for Memory Address Range Mirroring
   Related: rhbz#1271412
